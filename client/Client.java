@@ -10,6 +10,8 @@ import java.net.Socket;
 import java.util.List;
 
 public class Client {
+    public static final String IMPORT_TYPE_CANBO = "CANBO";
+    public static final String IMPORT_TYPE_PHONG = "PHONG";
 
     private String host;
     private int port;
@@ -115,6 +117,13 @@ public class Client {
 
     /**
      * Gửi file Excel cho server.
+     */
+    public void sendExcelFile(File file, String importType) throws IOException {
+        networkUtil.sendFile(file, importType);
+    }
+
+    /**
+     * Tương thích ngược cho code cũ.
      */
     public void sendExcelFile(File file) throws IOException {
         networkUtil.sendFile(file);

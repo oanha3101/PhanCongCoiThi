@@ -137,7 +137,7 @@ public class PhongThiPanel extends JPanel {
             if (data != null && !data.isEmpty()) {
                 setDanhSachPhongThi(data);
                 if (clientUI.getClient() != null && clientUI.getClient().isConnected()) {
-                    clientUI.getClient().sendExcelFile(fc.getSelectedFile());
+                    clientUI.getClient().sendExcelFile(fc.getSelectedFile(), client.Client.IMPORT_TYPE_PHONG);
                     clientUI.getClient().receiveMessage();
                 }
                 JOptionPane.showMessageDialog(this, "Import thanh cong " + data.size() + " phong thi!");

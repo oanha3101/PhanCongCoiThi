@@ -164,12 +164,20 @@ public class ClientHandler implements Runnable {
     }
 
     private void handleReceiveFile(String msg) throws IOException {
-        String[] parts = msg.split("\\|", 2);
+        String[] parts = msg.split("\\|", 3);
         if (parts.length < 2) {
             sendResponse("FILE_RESPONSE|FAIL|Thiếu tên file");
             return;
         }
-        String fileName = parts[1];
+
+        String importType = null;
+        String fileName;
+        if (parts.length >= 3) {
+            importType = parts[1];
+            fileName = parts[2];
+        } else {
+            fileName = parts[1];
+        }
 
         Object fileData = readMessage();
         if (!(fileData instanceof byte[])) {
@@ -184,8 +192,28 @@ public class ClientHandler implements Runnable {
         try {
             ExcelReader reader = new ExcelReader(tempFile);
             String normalizedFileName = fileName.toUpperCase().replaceAll("\\s+", "");
-            
-            if (normalizedFileName.contains("PHONG")) {
+
+            if ("PHONG".equalsIgnoreCase(importType)) {
+                List<PhongThi> list = reader.readPhongThiList();
+                if (list != null && !list.isEmpty()) {
+                    phongThiDAO.insertAll(list);
+                    log("Đã lưu vào DB theo panel PHONG: " + list.size() + " phòng thi");
+                    sendResponse("FILE_RESPONSE|OK|" + list.size() + " phòng thi");
+                } else {
+                    sendResponse("FILE_RESPONSE|FAIL|File không có dữ liệu phòng thi");
+                }
+
+            } else if ("CANBO".equalsIgnoreCase(importType)) {
+                List<CanBo> list = reader.readCanBoList();
+                if (list != null && !list.isEmpty()) {
+                    canBoDAO.insertAll(list);
+                    log("Đã lưu vào DB theo panel CANBO: " + list.size() + " cán bộ");
+                    sendResponse("FILE_RESPONSE|OK|" + list.size() + " cán bộ");
+                } else {
+                    sendResponse("FILE_RESPONSE|FAIL|File không có dữ liệu cán bộ");
+                }
+
+            } else if (normalizedFileName.contains("PHONG")) {
                 List<PhongThi> list = reader.readPhongThiList();
                 if (list != null && !list.isEmpty()) {
                     phongThiDAO.insertAll(list);

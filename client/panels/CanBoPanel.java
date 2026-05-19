@@ -219,7 +219,7 @@ public class CanBoPanel extends JPanel {
                 danhSachGoc = data; danhSachCanBo = new ArrayList<>(data);
                 updateFilter(); refreshTable();
                 if (clientUI.getClient() != null && clientUI.getClient().isConnected()) {
-                    clientUI.getClient().sendExcelFile(file);
+                    clientUI.getClient().sendExcelFile(file, client.Client.IMPORT_TYPE_CANBO);
                     clientUI.getClient().receiveMessage();
                 }
                 JOptionPane.showMessageDialog(this, "Import thanh cong " + data.size() + " can bo!");

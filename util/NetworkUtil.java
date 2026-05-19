@@ -59,8 +59,17 @@ public class NetworkUtil {
 
     /**
      * Gửi file qua socket:
-     * 1. Gửi lệnh "SEND_FILE|filename"
+     * 1. Gửi lệnh "SEND_FILE|type|filename"
      * 2. Gửi byte[] nội dung file
+     */
+    public void sendFile(File file, String importType) throws IOException {
+        sendMessage("SEND_FILE|" + importType + "|" + file.getName());
+        oos.writeObject(Files.readAllBytes(file.toPath()));
+        oos.flush();
+    }
+
+    /**
+     * Tương thích ngược cho client cũ chưa gửi loại import.
      */
     public void sendFile(File file) throws IOException {
         sendMessage("SEND_FILE|" + file.getName());
