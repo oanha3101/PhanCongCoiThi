@@ -159,35 +159,22 @@ public class PhanCongServiceTest {
         check("Ca 1: 6 phan cong", ca1.size() == 6);
         check("Ca 2: 6 phan cong", ca2.size() == 6);
 
-        // Rang buoc a: CB khong duoc ve phong CA 1
-        Map<String, String> cbPhongCa1 = new HashMap<>();
-        for (PhanCong p : ca1) cbPhongCa1.put(p.getCanBo().getMaCB(), p.getPhongThi().getMaPhong());
-        boolean rangBuocA = true;
-        for (PhanCong p : ca2) {
-            String phongCa1 = cbPhongCa1.get(p.getCanBo().getMaCB());
-            if (phongCa1 != null && phongCa1.equals(p.getPhongThi().getMaPhong())) {
-                rangBuocA = false; break;
-            }
-        }
-        check("Rang buoc a: khong ve phong CA 1", rangBuocA);
-
-        // Rang buoc b: CB khong duoc o cung phong voi CA LIEN TRUOC
-        // (Ca 2 lien truc Ca 1)
+        // Rang buoc a: CB khong duoc o cung phong voi CA LIEN TRUOC
         Map<String, Set<String>> phongCbCa1 = new HashMap<>();
         for (PhanCong p : ca1) {
             phongCbCa1.computeIfAbsent(p.getPhongThi().getMaPhong(), k -> new HashSet<>())
                       .add(p.getCanBo().getMaCB());
         }
-        boolean rangBuocB = true;
+        boolean rangBuocA = true;
         for (PhanCong p : ca2) {
             Set<String> cbPhongTruoc = phongCbCa1.getOrDefault(p.getPhongThi().getMaPhong(), Collections.emptySet());
             if (cbPhongTruoc.contains(p.getCanBo().getMaCB())) {
-                rangBuocB = false; break;
+                rangBuocA = false; break;
             }
         }
-        check("Rang buoc b: khong o phong CA LIEN TRUOC", rangBuocB);
+        check("Rang buoc a: khong o phong CA LIEN TRUOC", rangBuocA);
 
-        // Rang buoc c: Hai CB da tung cung phong => khong duoc cung phong lai
+        // Rang buoc b: Hai CB da tung cung phong => khong duoc cung phong lai
         Set<String> capDaTung = new HashSet<>();
         for (PhanCong p : ca1) {
             // Tim cap cung phong trong ca 1
@@ -207,13 +194,13 @@ public class PhanCongServiceTest {
             phongCbCa2List.computeIfAbsent(p.getPhongThi().getMaPhong(), k -> new ArrayList<>())
                           .add(p.getCanBo().getMaCB());
         }
-        boolean rangBuocC = true;
+        boolean rangBuocB = true;
         for (List<String> caps : phongCbCa2List.values()) {
             if (caps.size() == 2 && capDaTung.contains(taoKeyCap(caps.get(0), caps.get(1)))) {
-                rangBuocC = false; break;
+                rangBuocB = false; break;
             }
         }
-        check("Rang buoc c: khong lap lai cap da tung cung phong", rangBuocC);
+        check("Rang buoc b: khong lap lai cap da tung cung phong", rangBuocB);
     }
 
     // =========================================================================
@@ -235,23 +222,8 @@ public class PhanCongServiceTest {
         check("Ca 2: 6 PC", theoCa.get(2).size() == 6);
         check("Ca 3: 6 PC", theoCa.get(3).size() == 6);
 
-        // Kiem tra rang buoc a cho TAT CA ca > 1
-        Map<String, String> cbPhongCa1 = new HashMap<>();
-        for (PhanCong p : theoCa.get(1)) cbPhongCa1.put(p.getCanBo().getMaCB(), p.getPhongThi().getMaPhong());
-
+        // Kiem tra rang buoc a cho moi cap ca lien truc
         boolean rangBuocA_all = true;
-        for (int ca = 2; ca <= 3; ca++) {
-            for (PhanCong p : theoCa.get(ca)) {
-                String phongCa1 = cbPhongCa1.get(p.getCanBo().getMaCB());
-                if (phongCa1 != null && phongCa1.equals(p.getPhongThi().getMaPhong())) {
-                    rangBuocA_all = false; break;
-                }
-            }
-        }
-        check("Rang buoc a: Ca 2,3 khong ve phong CA 1", rangBuocA_all);
-
-        // Kiem tra rang buoc b cho moi cap ca lien truc
-        boolean rangBuocB_all = true;
         for (int ca = 2; ca <= 3; ca++) {
             Map<String, Set<String>> phongCbCaTruoc = new HashMap<>();
             for (PhanCong p : theoCa.get(ca - 1)) {
@@ -260,14 +232,14 @@ public class PhanCongServiceTest {
             }
             for (PhanCong p : theoCa.get(ca)) {
                 Set<String> cbPT = phongCbCaTruoc.getOrDefault(p.getPhongThi().getMaPhong(), Collections.emptySet());
-                if (cbPT.contains(p.getCanBo().getMaCB())) { rangBuocB_all = false; break; }
+                if (cbPT.contains(p.getCanBo().getMaCB())) { rangBuocA_all = false; break; }
             }
         }
-        check("Rang buoc b: Ca 2,3 khong o phong CA LIEN TRUOC", rangBuocB_all);
+        check("Rang buoc a: Ca 2,3 khong o phong CA LIEN TRUOC", rangBuocA_all);
 
-        // Kiem tra rang buoc c: khong co cap nao lap lai qua cac ca
+        // Kiem tra rang buoc b: khong co cap nao lap lai qua cac ca
         Set<String> tatCaCap = new HashSet<>();
-        boolean rangBuocC_all = true;
+        boolean rangBuocB_all = true;
         for (int ca = 1; ca <= 3; ca++) {
             Map<String, List<String>> phongCB = new HashMap<>();
             for (PhanCong p : theoCa.get(ca)) {
@@ -277,12 +249,12 @@ public class PhanCongServiceTest {
             for (List<String> caps : phongCB.values()) {
                 if (caps.size() == 2) {
                     String key = taoKeyCap(caps.get(0), caps.get(1));
-                    if (tatCaCap.contains(key)) { rangBuocC_all = false; break; }
+                    if (tatCaCap.contains(key)) { rangBuocB_all = false; break; }
                     tatCaCap.add(key);
                 }
             }
         }
-        check("Rang buoc c: Khong cap nao lap lai qua 3 ca", rangBuocC_all);
+        check("Rang buoc b: Khong cap nao lap lai qua 3 ca", rangBuocB_all);
     }
 
     // =========================================================================
@@ -354,20 +326,8 @@ public class PhanCongServiceTest {
         }
 
         // Kiem tra tat ca rang buoc
-        // a: khong ve phong ca 1
-        Map<String, String> cbPhongCa1 = new HashMap<>();
-        for (PhanCong p : theoCa.get(1)) cbPhongCa1.put(p.getCanBo().getMaCB(), p.getPhongThi().getMaPhong());
+        // a: khong o phong lien truc
         boolean okA = true;
-        for (int ca = 2; ca <= 5; ca++) {
-            for (PhanCong p : theoCa.get(ca)) {
-                if (cbPhongCa1.containsKey(p.getCanBo().getMaCB()) &&
-                    cbPhongCa1.get(p.getCanBo().getMaCB()).equals(p.getPhongThi().getMaPhong())) { okA = false; break; }
-            }
-        }
-        check("Rang buoc a: 5 ca khong ve phong CA 1", okA);
-
-        // b: khong o phong lien truc
-        boolean okB = true;
         for (int ca = 2; ca <= 5; ca++) {
             Map<String, Set<String>> phongCbTruoc = new HashMap<>();
             for (PhanCong p : theoCa.get(ca - 1)) {
@@ -376,14 +336,14 @@ public class PhanCongServiceTest {
             }
             for (PhanCong p : theoCa.get(ca)) {
                 if (phongCbTruoc.getOrDefault(p.getPhongThi().getMaPhong(), Collections.emptySet())
-                        .contains(p.getCanBo().getMaCB())) { okB = false; break; }
+                        .contains(p.getCanBo().getMaCB())) { okA = false; break; }
             }
         }
-        check("Rang buoc b: 5 ca khong o phong LIEN TRUOC", okB);
+        check("Rang buoc a: 5 ca khong o phong LIEN TRUOC", okA);
 
-        // c: khong cap lap lai
+        // b: khong cap lap lai
         Set<String> allCaps = new HashSet<>();
-        boolean okC = true;
+        boolean okB = true;
         for (int ca = 1; ca <= 5; ca++) {
             Map<String, List<String>> phongCB = new HashMap<>();
             for (PhanCong p : theoCa.get(ca)) {
@@ -393,12 +353,12 @@ public class PhanCongServiceTest {
             for (List<String> caps : phongCB.values()) {
                 if (caps.size() == 2) {
                     String key = taoKeyCap(caps.get(0), caps.get(1));
-                    if (allCaps.contains(key)) { okC = false; break; }
+                    if (allCaps.contains(key)) { okB = false; break; }
                     allCaps.add(key);
                 }
             }
         }
-        check("Rang buoc c: 5 ca khong cap lap lai", okC);
+        check("Rang buoc b: 5 ca khong cap lap lai", okB);
 
         // Giam sat hanh lang
         List<GiamSat> gs = svc.phanCongGiamSatHanhLang(cb, pt);

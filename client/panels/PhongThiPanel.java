@@ -20,7 +20,7 @@ public class PhongThiPanel extends JPanel {
     private DefaultTableModel tableModel;
     private JTextField txtMaPhong, txtDiaDiem, txtTimKiem;
     private JComboBox<String> cboDiaDiemFilter;
-    private JButton btnThem, btnSua, btnXoa, btnTimKiem, btnImport, btnExport;
+    private JButton btnThem, btnSua, btnXoa, btnTimKiem, btnImport, btnExport, btnXoaTatCa;
 
     private ClientUI clientUI;
     private List<PhongThi> danhSachPhongThi = new ArrayList<>();
@@ -49,7 +49,10 @@ public class PhongThiPanel extends JPanel {
         btnThem   = UITheme.primaryButton("+ Them phong moi");
         btnImport = UITheme.outlineButton("\u2191 Nhap Excel");
         btnExport = UITheme.outlineButton("\u2193 Xuat Excel");
+        btnXoaTatCa = UITheme.outlineButton("Xoa tat ca");
+        btnXoaTatCa.setForeground(UITheme.DANGER);
         actionRow.add(btnThem); actionRow.add(btnImport); actionRow.add(btnExport);
+        actionRow.add(Box.createHorizontalStrut(20)); actionRow.add(btnXoaTatCa);
 
         // Search row
         JPanel searchRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
@@ -91,6 +94,7 @@ public class PhongThiPanel extends JPanel {
 
         btnImport.addActionListener(e -> onImport());
         btnExport.addActionListener(e -> onExport());
+        btnXoaTatCa.addActionListener(e -> onXoaTatCa());
         btnThem.addActionListener(e -> onThem());
         btnSua.addActionListener(e -> onSua());
         btnXoa.addActionListener(e -> onXoa());
@@ -150,6 +154,29 @@ public class PhongThiPanel extends JPanel {
         if (!f.getName().endsWith(".xlsx")) f = new File(f.getAbsolutePath() + ".xlsx");
         try { new ExcelWriter(f).writePhongThiList(danhSachPhongThi); JOptionPane.showMessageDialog(this, "Export thanh cong!"); }
         catch (Exception ex) { JOptionPane.showMessageDialog(this, "Loi: " + ex.getMessage(), "Loi", JOptionPane.ERROR_MESSAGE); }
+    }
+
+    private void onXoaTatCa() {
+        if (clientUI == null || clientUI.getClient() == null || !clientUI.getClient().isConnected()) {
+            JOptionPane.showMessageDialog(this, "Chua ket noi toi server!", "Loi", JOptionPane.WARNING_MESSAGE); return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(this,
+            "Ban co chac muon xoa TOAN BO phong thi trong database?\nHan dong nay khong the hoan tac!",
+            "Xac nhan xoa", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (confirm != JOptionPane.YES_OPTION) return;
+        try {
+            String resp = clientUI.getClient().deleteAllPhongThi();
+            if (resp != null && resp.contains("OK")) {
+                danhSachGoc.clear();
+                danhSachPhongThi.clear();
+                refreshTable();
+                JOptionPane.showMessageDialog(this, "Da xoa toan bo phong thi!");
+            } else {
+                JOptionPane.showMessageDialog(this, "Loi tu server: " + resp, "Loi", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Loi: " + ex.getMessage(), "Loi", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void onThem() {

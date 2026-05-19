@@ -3,7 +3,6 @@ package client.panels;
 import model.CanBo;
 import model.GiamSat;
 import model.PhanCong;
-import model.PhongThi;
 import client.ClientUI;
 import util.UITheme;
 
@@ -12,11 +11,10 @@ import javax.swing.table.*;
 import java.awt.*;
 import java.util.*;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class ThongKePanel extends JPanel {
 
-    private JLabel lblTongPhongThi, lblTongGiamSat, lblTongGiamSatHL, lblTongCaThi;
+    private JLabel lblPhongSuDung, lblCBDuocPC, lblPhanCong, lblGiamSatHL;
     private JTable tableThongKe, tableChuaPC;
     private DefaultTableModel modelThongKe, modelChuaPC;
     private JButton btnRefresh;
@@ -46,17 +44,18 @@ public class ThongKePanel extends JPanel {
         statsRow.setBorder(BorderFactory.createEmptyBorder(16, 0, 16, 0));
 
         String[][] statDefs = {
-            {"Tong phong thi", "0", "#2563eb"},
-            {"Tong giam thi",  "0", "#7c3aed"},
-            {"Giam sat HL",    "0", "#059669"},
-            {"Tong ca thi",    "0", "#d97706"},
+            {"Phong da su dung",  "0", "#2563eb"},
+            {"CB duoc phan cong", "0", "#7c3aed"},
+            {"Tong phan cong",    "0", "#059669"},
+            {"Giam sat HL",       "0", "#d97706"},
         };
-        lblTongPhongThi = new JLabel("0"); lblTongGiamSat = new JLabel("0");
-        lblTongGiamSatHL = new JLabel("0"); lblTongCaThi = new JLabel("0");
-        JLabel[] statLabels = {lblTongPhongThi, lblTongGiamSat, lblTongGiamSatHL, lblTongCaThi};
+        lblPhongSuDung = new JLabel("0");
+        lblCBDuocPC    = new JLabel("0");
+        lblPhanCong    = new JLabel("0");
+        lblGiamSatHL   = new JLabel("0");
+        JLabel[] statLabels = {lblPhongSuDung, lblCBDuocPC, lblPhanCong, lblGiamSatHL};
 
         for (int i = 0; i < 4; i++) {
-            final int idx = i;
             Color accent = Color.decode(statDefs[i][2]);
             JPanel statCard = new JPanel(new GridBagLayout()) {
                 @Override protected void paintComponent(Graphics g) {
@@ -66,7 +65,6 @@ public class ThongKePanel extends JPanel {
                     g2.fill(new java.awt.geom.RoundRectangle2D.Float(0,0,getWidth()-1,getHeight()-1,12,12));
                     g2.setColor(UITheme.BORDER);
                     g2.draw(new java.awt.geom.RoundRectangle2D.Float(0,0,getWidth()-1,getHeight()-1,12,12));
-                    // left color bar
                     g2.setColor(accent);
                     g2.fill(new java.awt.geom.RoundRectangle2D.Float(0,0,4,getHeight(),4,4));
                     g2.dispose();
@@ -150,16 +148,23 @@ public class ThongKePanel extends JPanel {
     public void capNhat() {
         if (clientUI == null) return;
         List<CanBo> dsCB   = clientUI.getCanBoPanel().getDanhSachCanBo();
-        List<PhongThi> dsPT = clientUI.getPhongThiPanel().getDanhSachPhongThi();
         List<PhanCong> dsPC = clientUI.getPhanCongPanel().getDanhSachPhanCong();
         List<GiamSat> dsGS  = clientUI.getGiamSatPanel().getDanhSachGiamSat();
 
-        lblTongPhongThi.setText(String.valueOf(dsPT.size()));
-        lblTongGiamSat.setText(String.valueOf(dsCB.size()));
-        lblTongGiamSatHL.setText(String.valueOf(dsGS.size()));
-        int maxCa = dsPC.stream().mapToInt(PhanCong::getCaThi).max().orElse(0);
-        lblTongCaThi.setText(String.valueOf(maxCa));
+        // Tinh so lieu tu KET QUA PHAN CONG (khong phai tu DB)
+        Set<String> phongSuDung = new HashSet<>();
+        Set<String> cbdDauMoi = new HashSet<>();
+        for (PhanCong pc : dsPC) {
+            phongSuDung.add(pc.getPhongThi().getMaPhong());
+            cbdDauMoi.add(pc.getCanBo().getMaCB());
+        }
 
+        lblPhongSuDung.setText(String.valueOf(phongSuDung.size()));
+        lblCBDuocPC.setText(String.valueOf(cbdDauMoi.size()));
+        lblPhanCong.setText(String.valueOf(dsPC.size()));
+        lblGiamSatHL.setText(String.valueOf(dsGS.size()));
+
+        // Bang thong ke so ca moi can bo
         Map<String, Integer> soCaMap = new HashMap<>();
         Map<String, CanBo> cbMap = new HashMap<>();
         for (CanBo cb : dsCB) { cbMap.put(cb.getMaCB(), cb); soCaMap.put(cb.getMaCB(), 0); }
@@ -168,20 +173,18 @@ public class ThongKePanel extends JPanel {
 
         modelThongKe.setRowCount(0); int stt = 1;
         for (Map.Entry<String, Integer> e : soCaMap.entrySet()) {
+            if (e.getValue() == 0) continue; // chi hien thi CB da duoc phan cong
             CanBo cb = cbMap.get(e.getKey());
             if (cb != null) modelThongKe.addRow(new Object[]{stt++, cb.getMaCB(), cb.getHoTen(), e.getValue()});
         }
 
+        // Bang CB chua duoc phan cong
         modelChuaPC.setRowCount(0); stt = 1;
         for (CanBo cb : dsCB)
             if (!daPC.contains(cb.getMaCB()))
                 modelChuaPC.addRow(new Object[]{stt++, cb.getMaCB(), cb.getHoTen(), cb.getDonVi()});
     }
 
-    public JLabel getLblTongPhongThi()       { return lblTongPhongThi; }
-    public JLabel getLblTongGiamSat()        { return lblTongGiamSat; }
-    public JLabel getLblTongGiamSatHanhLang(){ return lblTongGiamSatHL; }
-    public JLabel getLblTongCaThi()          { return lblTongCaThi; }
     public JTable getTableThongKe()          { return tableThongKe; }
     public DefaultTableModel getTableModelThongKe()     { return modelThongKe; }
     public JTable getTableChuaPhanCong()                { return tableChuaPC; }

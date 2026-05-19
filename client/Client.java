@@ -128,6 +128,22 @@ public class Client {
     }
 
     /**
+     * Xóa toàn bộ cán bộ trong DB.
+     */
+    public String deleteAllCanBo() throws IOException {
+        networkUtil.sendMessage("DELETE_CANBO");
+        return networkUtil.receiveMessage();
+    }
+
+    /**
+     * Xóa toàn bộ phòng thi trong DB.
+     */
+    public String deleteAllPhongThi() throws IOException {
+        networkUtil.sendMessage("DELETE_PHONGTHI");
+        return networkUtil.receiveMessage();
+    }
+
+    /**
      * Tải toàn bộ dữ liệu (CanBo + PhongThi) từ server DB.
      * Trả về mảng [List<CanBo>, List<PhongThi>] hoặc null nếu lỗi.
      */

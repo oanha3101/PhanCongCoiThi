@@ -36,9 +36,8 @@ public class PhanCongService {
     //
     // Rang buoc:
     //   Ca 1 : moi phong 2 giam thi, tu do, shuffle ngau nhien.
-    //   Ca 2+: a) CB khong duoc ve phong da ngoi o CA 1 (VINH VIEN).
-    //          b) CB khong duoc ve phong da ngoi o CA LIEN TRUOC.
-    //          c) Hai CB da tung cung phong bat ky ca nao => khong duoc cung phong (LUY TIEN).
+    //   Ca 2+: a) CB khong duoc ve phong da ngoi o CA LIEN TRUOC.
+    //          b) Hai CB da tung cung phong bat ky ca nao => khong duoc cung phong (LUY TIEN).
     //   TAT CA m nguoi (ke ca giam sat hanh lang) deu duoc dung lam giam thi.
     // =========================================================================
     public List<PhanCong> phanCongTuDong(List<CanBo> dsCanBo, List<PhongThi> dsPhong, int soCa) {
@@ -58,10 +57,6 @@ public class PhanCongService {
         // phong -> CB ngoi CA LIEN TRUOC (reset moi ca)
         Map<String, Set<String>> phongCbCaTruoc = new HashMap<>();
         for (PhongThi p : dsPhong) phongCbCaTruoc.put(p.getMaPhong(), new HashSet<>());
-
-        // CB -> set phong da ngoi CA 1 (VINH VIEN)
-        Map<String, Set<String>> cbPhongCa1 = new HashMap<>();
-        for (CanBo cb : tatCaCanBo) cbPhongCa1.put(cb.getMaCB(), new HashSet<>());
 
         // Cap CB da tung cung phong (LUY TIEN)
         Set<String> capDaTungCungPhong = new HashSet<>();
@@ -83,8 +78,6 @@ public class PhanCongService {
             cap.add(gt1.getMaCB()); cap.add(gt2.getMaCB());
             phongCbCa1.put(phong.getMaPhong(), cap);
             capDaTungCungPhong.add(taoKeyCap(gt1.getMaCB(), gt2.getMaCB()));
-            cbPhongCa1.get(gt1.getMaCB()).add(phong.getMaPhong());
-            cbPhongCa1.get(gt2.getMaCB()).add(phong.getMaPhong());
         }
         phongCbCaTruoc.clear();
         phongCbCaTruoc.putAll(phongCbCa1);
@@ -110,13 +103,13 @@ public class PhanCongService {
 
                     String gt1 = timGiamThi(shuffledCB, null, phong.getMaPhong(),
                             cbLienTruoc, Collections.emptySet(), daDungTrongCa,
-                            capDaTungCungPhong, cbPhongCa1);
+                            capDaTungCungPhong);
                     if (gt1 == null) { success = false; break; }
                     daDungTrongCa.add(gt1);
 
                     String gt2 = timGiamThi(shuffledCB, gt1, phong.getMaPhong(),
                             cbLienTruoc, Collections.singleton(gt1), daDungTrongCa,
-                            capDaTungCungPhong, cbPhongCa1);
+                            capDaTungCungPhong);
                     if (gt2 == null) { success = false; break; }
                     daDungTrongCa.add(gt2);
 
@@ -157,14 +150,12 @@ public class PhanCongService {
                                Set<String> cbLienTruoc,
                                Set<String> truTrongCa,
                                Set<String> daDungTrongCa,
-                               Set<String> capDaTungCungPhong,
-                               Map<String, Set<String>> cbPhongCa1) {
+                               Set<String> capDaTungCungPhong) {
         for (CanBo cb : dsCB) {
             String ma = cb.getMaCB();
             if (truGiamThi != null && ma.equals(truGiamThi)) continue;
             if (daDungTrongCa.contains(ma)) continue;
             if (cbLienTruoc.contains(ma)) continue;
-            if (cbPhongCa1.getOrDefault(ma, Collections.emptySet()).contains(maPhong)) continue;
             if (truGiamThi != null && capDaTungCungPhong.contains(taoKeyCap(truGiamThi, ma))) continue;
             return ma;
         }

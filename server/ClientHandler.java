@@ -95,6 +95,18 @@ public class ClientHandler implements Runnable {
                     }
                     handlePhanCong(msg);
 
+                } else if (msg.equals("DELETE_CANBO")) {
+                    if (!loggedIn) { sendResponse("DELETE_CANBO|FAIL|Chưa đăng nhập"); continue; }
+                    canBoDAO.deleteAll();
+                    log("Đã xóa toàn bộ cán bộ");
+                    sendResponse("DELETE_CANBO|OK");
+
+                } else if (msg.equals("DELETE_PHONGTHI")) {
+                    if (!loggedIn) { sendResponse("DELETE_PHONGTHI|FAIL|Chưa đăng nhập"); continue; }
+                    phongThiDAO.deleteAll();
+                    log("Đã xóa toàn bộ phòng thi");
+                    sendResponse("DELETE_PHONGTHI|OK");
+
                 } else if (msg.equals("DISCONNECT")) {
                     log("Client ngắt kết nối");
                     running = false;
