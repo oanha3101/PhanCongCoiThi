@@ -135,12 +135,19 @@ public class PhongThiPanel extends JPanel {
         try {
             List<PhongThi> data = new ExcelReader(fc.getSelectedFile()).readPhongThiList();
             if (data != null && !data.isEmpty()) {
-                setDanhSachPhongThi(data);
                 if (clientUI.getClient() != null && clientUI.getClient().isConnected()) {
                     clientUI.getClient().sendExcelFile(fc.getSelectedFile(), client.Client.IMPORT_TYPE_PHONG);
-                    clientUI.getClient().receiveMessage();
+                    String resp = clientUI.getClient().receiveMessage();
+                    if (resp == null || !resp.startsWith("FILE_RESPONSE|OK|")) {
+                        JOptionPane.showMessageDialog(this, "Loi tu server: " + resp, "Loi", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                    clientUI.loadDataFromServer();
+                    JOptionPane.showMessageDialog(this, "Import server thanh cong: " + resp);
+                } else {
+                    setDanhSachPhongThi(data);
+                    JOptionPane.showMessageDialog(this, "Import thanh cong " + data.size() + " phong thi!");
                 }
-                JOptionPane.showMessageDialog(this, "Import thanh cong " + data.size() + " phong thi!");
             } else JOptionPane.showMessageDialog(this, "Khong co du lieu hop le!", "Canh bao", JOptionPane.WARNING_MESSAGE);
         } catch (Exception ex) { JOptionPane.showMessageDialog(this, "Loi import: " + ex.getMessage(), "Loi", JOptionPane.ERROR_MESSAGE); }
     }

@@ -7,7 +7,7 @@ import java.sql.Statement;
 
 public class DBUtil {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/exam_assignment_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
+    private static final String URL = "jdbc:mysql://localhost:3307/exam_assignment_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";
     private static final String USER = "root";
     private static final String PASS = ""; // Thay đổi theo mật khẩu của bạn
 

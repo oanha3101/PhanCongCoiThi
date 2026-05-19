@@ -216,13 +216,20 @@ public class CanBoPanel extends JPanel {
         try {
             List<CanBo> data = new ExcelReader(file).readCanBoList();
             if (data != null && !data.isEmpty()) {
-                danhSachGoc = data; danhSachCanBo = new ArrayList<>(data);
-                updateFilter(); refreshTable();
                 if (clientUI.getClient() != null && clientUI.getClient().isConnected()) {
                     clientUI.getClient().sendExcelFile(file, client.Client.IMPORT_TYPE_CANBO);
-                    clientUI.getClient().receiveMessage();
+                    String resp = clientUI.getClient().receiveMessage();
+                    if (resp == null || !resp.startsWith("FILE_RESPONSE|OK|")) {
+                        JOptionPane.showMessageDialog(this, "Loi tu server: " + resp, "Loi", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                    clientUI.loadDataFromServer();
+                    JOptionPane.showMessageDialog(this, "Import server thanh cong: " + resp);
+                } else {
+                    danhSachGoc = data; danhSachCanBo = new ArrayList<>(data);
+                    updateFilter(); refreshTable();
+                    JOptionPane.showMessageDialog(this, "Import thanh cong " + data.size() + " can bo!");
                 }
-                JOptionPane.showMessageDialog(this, "Import thanh cong " + data.size() + " can bo!");
             } else {
                 JOptionPane.showMessageDialog(this, "Khong tim thay du lieu hop le!", "Canh bao", JOptionPane.WARNING_MESSAGE);
             }
