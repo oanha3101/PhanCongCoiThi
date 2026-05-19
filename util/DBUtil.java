@@ -74,8 +74,15 @@ public class DBUtil {
                     "id INT AUTO_INCREMENT PRIMARY KEY, " +
                     "dot_id INT NOT NULL, " +
                     "ma_gv VARCHAR(20) NOT NULL, " +
+                    "ca_thi INT NOT NULL DEFAULT 1, " +
                     "danh_sach_phong TEXT, " +
                     "FOREIGN KEY (dot_id) REFERENCES DotPhanCong(id) ON DELETE CASCADE)");
+
+            try {
+                stmt.execute("ALTER TABLE GiamSat ADD COLUMN ca_thi INT NOT NULL DEFAULT 1");
+            } catch (SQLException ignored) {
+                // Cot da ton tai tren DB cu.
+            }
 
             System.out.println("Database đã được khởi tạo thành công.");
         } catch (SQLException e) {

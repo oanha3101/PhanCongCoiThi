@@ -7,13 +7,19 @@ import model.PhongThi;
 
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.poi.ss.util.CellRangeAddress;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 public class ExcelWriter {
+    private static final int REPORT_HEADER_ROWS = 4;
 
     private File file;
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -44,39 +50,33 @@ public class ExcelWriter {
      */
     public void writePhanCongList(List<PhanCong> danhSachPhanCong) {
         try (Workbook workbook = new XSSFWorkbook()) {
-            Sheet sheet = workbook.createSheet("Phân công");
-
-            // --- Dòng tiêu đề ---
+            Map<Integer, List<PhanCong>> theoCa = nhomPhanCongTheoCa(danhSachPhanCong);
             String[] headers = {"STT", "Mã GV", "Họ và tên", "Giám thị 1", "Giám thị 2",
                     "Phòng thi", "Ca thi"};
-            Row headerRow = sheet.createRow(0);
-            CellStyle headerStyle = createHeaderStyle(workbook);
-            for (int i = 0; i < headers.length; i++) {
-                Cell cell = headerRow.createCell(i);
-                cell.setCellValue(headers[i]);
-                cell.setCellStyle(headerStyle);
-            }
 
-            // --- Dữ liệu ---
-            int rowNum = 1;
-            int stt = 1;
-            for (PhanCong pc : danhSachPhanCong) {
-                Row row = sheet.createRow(rowNum++);
-                CanBo cb = pc.getCanBo();
-                PhongThi pt = pc.getPhongThi();
+            for (Map.Entry<Integer, List<PhanCong>> entry : theoCa.entrySet()) {
+                Sheet sheet = workbook.createSheet("Ca " + entry.getKey());
+                vietHeaderBaoCao(sheet, workbook,
+                        "DANH SACH PHAN CONG CAN BO COI THI - CA " + entry.getKey(),
+                        headers);
 
-                row.createCell(0).setCellValue(stt++);
-                row.createCell(1).setCellValue(cb.getMaCB());
-                row.createCell(2).setCellValue(cb.getHoTen());
-                row.createCell(3).setCellValue(pc.getViTri() == 1 ? "X" : "");
-                row.createCell(4).setCellValue(pc.getViTri() == 2 ? "X" : "");
-                row.createCell(5).setCellValue(pt.getMaPhong());
-                row.createCell(6).setCellValue(pc.getCaThi());
-            }
+                int rowNum = REPORT_HEADER_ROWS;
+                int stt = 1;
+                for (PhanCong pc : entry.getValue()) {
+                    Row row = sheet.createRow(rowNum++);
+                    CanBo cb = pc.getCanBo();
+                    PhongThi pt = pc.getPhongThi();
 
-            // Tự động chỉnh độ rộng cột
-            for (int i = 0; i < headers.length; i++) {
-                sheet.autoSizeColumn(i);
+                    row.createCell(0).setCellValue(stt++);
+                    row.createCell(1).setCellValue(cb.getMaCB());
+                    row.createCell(2).setCellValue(cb.getHoTen());
+                    row.createCell(3).setCellValue(pc.getViTri() == 1 ? "X" : "");
+                    row.createCell(4).setCellValue(pc.getViTri() == 2 ? "X" : "");
+                    row.createCell(5).setCellValue(pt.getMaPhong());
+                    row.createCell(6).setCellValue(pc.getCaThi());
+                }
+
+                autoSizeColumns(sheet, headers.length);
             }
 
             try (FileOutputStream fos = new FileOutputStream(file)) {
@@ -93,22 +93,18 @@ public class ExcelWriter {
      *
      * Cột: STT | Mã GV | Họ và tên | Phòng thi được giám sát
      */
+    public void writeGiamSatList(List<GiamSat> danhSachGiamSat, List<PhanCong> danhSachPhanCong) {
+        writeGiamSatList(danhSachGiamSat);
+    }
+
     public void writeGiamSatList(List<GiamSat> danhSachGiamSat) {
         try (Workbook workbook = new XSSFWorkbook()) {
-            Sheet sheet = workbook.createSheet("Giám sát hành lang");
-
-            // --- Dòng tiêu đề ---
             String[] headers = {"STT", "Mã GV", "Họ và tên", "Phòng thi được giám sát"};
-            Row headerRow = sheet.createRow(0);
-            CellStyle headerStyle = createHeaderStyle(workbook);
-            for (int i = 0; i < headers.length; i++) {
-                Cell cell = headerRow.createCell(i);
-                cell.setCellValue(headers[i]);
-                cell.setCellStyle(headerStyle);
-            }
 
-            // --- Dữ liệu ---
-            int rowNum = 1;
+            Sheet sheet = workbook.createSheet("Giam sat hanh lang");
+            vietHeaderBaoCao(sheet, workbook, "DANH SACH GIAM SAT HANH LANG", headers);
+
+            int rowNum = REPORT_HEADER_ROWS;
             int stt = 1;
             for (GiamSat gs : danhSachGiamSat) {
                 Row row = sheet.createRow(rowNum++);
@@ -121,10 +117,7 @@ public class ExcelWriter {
                 row.createCell(3).setCellValue(taoChuoiPhong(dsPhong));
             }
 
-            // Tự động chỉnh độ rộng cột
-            for (int i = 0; i < headers.length; i++) {
-                sheet.autoSizeColumn(i);
-            }
+            autoSizeColumns(sheet, headers.length);
 
             try (FileOutputStream fos = new FileOutputStream(file)) {
                 workbook.write(fos);
@@ -146,15 +139,9 @@ public class ExcelWriter {
             Sheet sheet = workbook.createSheet("Cán bộ coi thi");
 
             String[] headers = {"STT", "Họ và tên", "Ngày sinh", "Mã cán bộ", "Đơn vị công tác"};
-            Row headerRow = sheet.createRow(0);
-            CellStyle headerStyle = createHeaderStyle(workbook);
-            for (int i = 0; i < headers.length; i++) {
-                Cell cell = headerRow.createCell(i);
-                cell.setCellValue(headers[i]);
-                cell.setCellStyle(headerStyle);
-            }
+            vietHeaderBaoCao(sheet, workbook, "DANH SACH CAN BO COI THI", headers);
 
-            int rowNum = 1;
+            int rowNum = REPORT_HEADER_ROWS;
             int stt = 1;
             for (CanBo cb : danhSachCanBo) {
                 Row row = sheet.createRow(rowNum++);
@@ -186,14 +173,8 @@ public class ExcelWriter {
         try (Workbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet("Phong thi");
             String[] headers = {"STT", "Phong thi", "Dia diem"};
-            Row headerRow = sheet.createRow(0);
-            CellStyle headerStyle = createHeaderStyle(workbook);
-            for (int i = 0; i < headers.length; i++) {
-                Cell cell = headerRow.createCell(i);
-                cell.setCellValue(headers[i]);
-                cell.setCellStyle(headerStyle);
-            }
-            int rowNum = 1, stt = 1;
+            vietHeaderBaoCao(sheet, workbook, "DANH SACH PHONG THI", headers);
+            int rowNum = REPORT_HEADER_ROWS, stt = 1;
             for (PhongThi pt : danhSachPhongThi) {
                 Row row = sheet.createRow(rowNum++);
                 row.createCell(0).setCellValue(stt++);
@@ -216,6 +197,52 @@ public class ExcelWriter {
         return "Tu " + dsPhong.get(0).getMaPhong() + " den " + dsPhong.get(dsPhong.size() - 1).getMaPhong();
     }
 
+    private Map<Integer, List<PhanCong>> nhomPhanCongTheoCa(List<PhanCong> danhSachPhanCong) {
+        Map<Integer, List<PhanCong>> theoCa = new TreeMap<>();
+        for (PhanCong pc : danhSachPhanCong) {
+            theoCa.computeIfAbsent(pc.getCaThi(), k -> new ArrayList<>()).add(pc);
+        }
+        return theoCa;
+    }
+
+
+    private void vietHeader(Sheet sheet, Workbook workbook, String[] headers) {
+        Row headerRow = sheet.createRow(REPORT_HEADER_ROWS - 1);
+        CellStyle headerStyle = createHeaderStyle(workbook);
+        for (int i = 0; i < headers.length; i++) {
+            Cell cell = headerRow.createCell(i);
+            cell.setCellValue(headers[i]);
+            cell.setCellStyle(headerStyle);
+        }
+    }
+
+    private void vietHeaderBaoCao(Sheet sheet, Workbook workbook, String title, String[] headers) {
+        int lastCol = headers.length - 1;
+        sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, lastCol));
+        sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, lastCol));
+
+        Row titleRow = sheet.createRow(0);
+        Cell titleCell = titleRow.createCell(0);
+        titleCell.setCellValue(title);
+        titleCell.setCellStyle(createTitleStyle(workbook));
+        titleRow.setHeightInPoints(24);
+
+        Row dateRow = sheet.createRow(1);
+        Cell dateCell = dateRow.createCell(0);
+        dateCell.setCellValue(taoDongNgayThang());
+        dateCell.setCellStyle(createDateStyle(workbook));
+
+        sheet.createRow(2);
+        vietHeader(sheet, workbook, headers);
+        sheet.createFreezePane(0, REPORT_HEADER_ROWS);
+    }
+
+    private void autoSizeColumns(Sheet sheet, int count) {
+        for (int i = 0; i < count; i++) {
+            sheet.autoSizeColumn(i);
+        }
+    }
+
     /**
      * Style cho dòng tiêu đề: đậm, nền xám nhạt, có viền.
      */
@@ -235,7 +262,34 @@ public class ExcelWriter {
         style.setBorderRight(BorderStyle.THIN);
 
         style.setAlignment(HorizontalAlignment.CENTER);
+        style.setVerticalAlignment(VerticalAlignment.CENTER);
 
         return style;
+    }
+
+    private CellStyle createTitleStyle(Workbook workbook) {
+        CellStyle style = workbook.createCellStyle();
+        Font font = workbook.createFont();
+        font.setBold(true);
+        font.setFontHeightInPoints((short) 14);
+        style.setFont(font);
+        style.setAlignment(HorizontalAlignment.CENTER);
+        style.setVerticalAlignment(VerticalAlignment.CENTER);
+        return style;
+    }
+
+    private CellStyle createDateStyle(Workbook workbook) {
+        CellStyle style = workbook.createCellStyle();
+        Font font = workbook.createFont();
+        font.setItalic(true);
+        style.setFont(font);
+        style.setAlignment(HorizontalAlignment.RIGHT);
+        style.setVerticalAlignment(VerticalAlignment.CENTER);
+        return style;
+    }
+
+    private String taoDongNgayThang() {
+        LocalDate now = LocalDate.now();
+        return "Ngay " + now.getDayOfMonth() + " thang " + now.getMonthValue() + " nam " + now.getYear();
     }
 }

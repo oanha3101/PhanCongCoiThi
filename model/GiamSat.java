@@ -9,14 +9,20 @@ public class GiamSat implements Serializable {
 
     private CanBo canBo;
     private List<PhongThi> danhSachPhong;
+    private int caThi;
 
     public GiamSat() {
         this.danhSachPhong = new ArrayList<>();
     }
 
     public GiamSat(CanBo canBo, List<PhongThi> danhSachPhong) {
+        this(canBo, danhSachPhong, 1);
+    }
+
+    public GiamSat(CanBo canBo, List<PhongThi> danhSachPhong, int caThi) {
         this.canBo = canBo;
         this.danhSachPhong = danhSachPhong != null ? danhSachPhong : new ArrayList<>();
+        this.caThi = caThi;
     }
 
     public CanBo getCanBo() {
@@ -35,11 +41,20 @@ public class GiamSat implements Serializable {
         this.danhSachPhong = danhSachPhong;
     }
 
+    public int getCaThi() {
+        return caThi;
+    }
+
+    public void setCaThi(int caThi) {
+        this.caThi = caThi;
+    }
+
     @Override
     public String toString() {
         return "GiamSat{" +
                 "canBo=" + canBo.getMaCB() +
                 ", soPhong=" + danhSachPhong.size() +
+                ", caThi=" + caThi +
                 '}';
     }
 }

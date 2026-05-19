@@ -191,6 +191,7 @@ public class PhanCongService {
 
         List<CanBo> sourceList = (shuffledCanBoSauCa1 != null) ? shuffledCanBoSauCa1 : dsCanBo;
         List<CanBo> canBoDu = new ArrayList<>(sourceList.subList(2 * n, m));
+        List<GiamSat> phanCongCoSo = new ArrayList<>();
 
         if (soDu <= n) {
             // Binh thuong: it giam sat hon phong => moi nguoi co >= 1 phong
@@ -202,7 +203,7 @@ public class PhanCongService {
                 List<PhongThi> phongPhuTrach = new ArrayList<>();
                 for (int j = 0; j < soPhong && chiSoPhong < n; j++)
                     phongPhuTrach.add(dsPhong.get(chiSoPhong++));
-                ketQua.add(new GiamSat(canBoDu.get(i), phongPhuTrach));
+                phanCongCoSo.add(new GiamSat(canBoDu.get(i), phongPhuTrach));
             }
         } else {
             // Giam sat > phong: moi phong co 1-2 giam sat, moi nguoi 1 phong
@@ -213,7 +214,13 @@ public class PhanCongService {
                 int soGsPhongNay = gsPerPhong + (i < phongNhieuHon ? 1 : 0);
                 List<PhongThi> phongNay = Collections.singletonList(dsPhong.get(i));
                 for (int j = 0; j < soGsPhongNay && chiSoGS < soDu; j++)
-                    ketQua.add(new GiamSat(canBoDu.get(chiSoGS++), new ArrayList<>(phongNay)));
+                    phanCongCoSo.add(new GiamSat(canBoDu.get(chiSoGS++), new ArrayList<>(phongNay)));
+            }
+        }
+
+        for (int ca = 1; ca <= soCa; ca++) {
+            for (GiamSat gs : phanCongCoSo) {
+                ketQua.add(new GiamSat(gs.getCanBo(), new ArrayList<>(gs.getDanhSachPhong()), ca));
             }
         }
 

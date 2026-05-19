@@ -44,17 +44,18 @@ public class PhanCongDAO {
     }
 
     public void saveGiamSatList(int dotId, List<GiamSat> list) {
-        String sql = "INSERT INTO GiamSat (dot_id, ma_gv, danh_sach_phong) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO GiamSat (dot_id, ma_gv, ca_thi, danh_sach_phong) VALUES (?, ?, ?, ?)";
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             conn.setAutoCommit(false);
             for (GiamSat gs : list) {
                 pstmt.setInt(1, dotId);
                 pstmt.setString(2, gs.getCanBo().getMaCB());
+                pstmt.setInt(3, gs.getCaThi());
                 String dsPhong = gs.getDanhSachPhong().stream()
                         .map(PhongThi::getMaPhong)
                         .collect(Collectors.joining(", "));
-                pstmt.setString(3, dsPhong);
+                pstmt.setString(4, dsPhong);
                 pstmt.addBatch();
             }
             pstmt.executeBatch();
@@ -101,9 +102,9 @@ public class PhanCongDAO {
              ResultSet rsDot = st.executeQuery("SELECT MAX(id) FROM DotPhanCong")) {
             if (!rsDot.next() || rsDot.getObject(1) == null) return result;
             int dotId = rsDot.getInt(1);
-            String sql = "SELECT gs.ma_gv, gs.danh_sach_phong, cb.ho_ten, cb.don_vi " +
+            String sql = "SELECT gs.ma_gv, gs.ca_thi, gs.danh_sach_phong, cb.ho_ten, cb.don_vi " +
                          "FROM GiamSat gs JOIN CanBo cb ON gs.ma_gv = cb.ma_gv " +
-                         "WHERE gs.dot_id = ?";
+                         "WHERE gs.dot_id = ? ORDER BY gs.ca_thi, gs.ma_gv";
             try (PreparedStatement pst = conn.prepareStatement(sql)) {
                 pst.setInt(1, dotId);
                 ResultSet rs = pst.executeQuery();
@@ -116,7 +117,7 @@ public class PhanCongDAO {
                             dsPhong.add(new model.PhongThi(ma.trim(), ""));
                         }
                     }
-                    result.add(new GiamSat(cb, dsPhong));
+                    result.add(new GiamSat(cb, dsPhong, rs.getInt("ca_thi")));
                 }
             }
         } catch (SQLException e) { e.printStackTrace(); }
